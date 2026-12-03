@@ -189,6 +189,4 @@ This repository is **vibe-coded**. AI assistance was used to draft the Sway conf
 
 That testing does not cover every Debian or Ubuntu release, hardware combination or desktop setup. Read the scripts and config before running them, especially when using `--force`. Issues and corrections are welcome.
 
-## License
 
-No license has been added yet. Ask the repository owner before redistributing or adapting the files for another project.
