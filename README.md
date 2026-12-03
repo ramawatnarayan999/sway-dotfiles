@@ -1,106 +1,113 @@
-# Minimal Sway Dotfiles
+# Minimal Sway Desktop
 
-A compact, dark Sway setup for people who prefer keyboard-driven window management and a quiet desktop. The configuration uses a grayscale palette, small gaps, Foot, Wofi and Mako. It deliberately leaves out a desktop panel and system tray.
+A lightweight, keyboard-driven Sway setup with a near-black grayscale theme, compact window spacing and a deliberately small desktop surface.
 
-The setup script targets Debian and Ubuntu. The files are written to be reusable across machines: they do not contain a particular user's home path, wallpaper, monitor name or network address.
+The goal is a clean working environment, not a full desktop environment: Sway manages windows and workspaces; small helper scripts connect it to whichever desktop tools are available. There is no panel, system tray or bundled application suite.
 
-## The look and feel
+## Design principles
 
-The default appearance is dark charcoal with soft grayscale window borders and restrained highlights. Foot uses a matching terminal palette, Wofi has a centered launcher, and Mako uses compact notifications.
-
-There is no Waybar configuration in this repository. Sway runs without a panel or tray by default. You can add your own later without changing the rest of the setup.
+- **Minimal by default:** no Waybar, tray, dock or extra desktop shell.
+- **Dark and restrained:** near-black backgrounds, grayscale window states and a muted red urgent state.
+- **Keyboard first, mouse friendly:** Vim-style or arrow-key navigation, with native mouse drag gestures for floating windows.
+- **Portable where possible:** output modes are not fixed, touchpad rules use the device type, and helper scripts discover installed applications and command-line tools.
+- **Local overrides stay local:** monitor names, scaling and unusual input rules belong in the Sway config's conf.d directory.
+- **Conservative installation:** check first, ask before replacing files or installing optional packages, and back up replaced files.
 
 ## What's included
 
-| Path | Purpose |
+| Path | Role |
 |---|---|
-| `config/sway/config` | Sway appearance, gaps, input defaults, window navigation, workspaces, screenshots and media keys |
-| `config/foot/foot.ini` | Foot terminal appearance |
-| `config/wofi/config` | Wofi launcher behavior |
-| `config/wofi/style.css` | Wofi colors, spacing and corner styling |
-| `config/mako/config` | Notification appearance and timeout |
-| `scripts/sway-wallpaper` | Wallpaper picker and next, previous, random and restore commands |
-| `scripts/sway-lock` | Simple, image-independent Swaylock screen |
-| `scripts/sway-idle` | Keeps a lock-before-system-sleep hook; it does not add an idle timeout |
-| `scripts/sway-polkit-agent` | Starts an available PolicyKit authentication agent |
-| `setup.sh` | Dependency check, optional package installation, backup and dotfile installation |
+| config/sway/config | Main Sway settings, appearance, shortcuts and helper startup |
+| config/sway/conf.d/ | Place for per-machine Sway overrides |
+| config/foot/ | Optional Foot terminal appearance |
+| config/wofi/ | Wofi launcher appearance and styling |
+| config/mako/ | Minimal notification styling |
+| config/cava/ | Silver/gray Cava visualizer configuration |
+| profiles/laptop.conf.example | Example touchpad override |
+| profiles/desktop.conf.example | Example multi-monitor layout |
+| scripts/sway-action | Finds available launchers, terminals, file managers and desktop controls |
+| scripts/sway-detect | Read-only report of outputs, input devices and available tools |
+| scripts/sway-wallpaper | Wallpaper picker, rotation and restore |
+| scripts/sway-screenshot | Region/full screenshots saved under the Pictures directory |
+| scripts/sway-lock | Simple dark Swaylock screen |
+| scripts/sway-idle | Locks before system sleep; does not add an idle timer |
+| scripts/sway-polkit-agent | Starts an installed PolicyKit authentication agent |
+| scripts/sway-settings | Launcher for the optional Wayland Control Center |
+| applications/sway-settings.desktop | Adds Wayland Control Center to application search |
+| setup.sh | Conservative Debian/Ubuntu-family installer and validator |
+
+The Wayland Control Center is a separate Rust/GTK application. This repository installs its launcher and desktop entry, but it does not build or bundle the GUI binary. Build or install that application separately; set SWAY_SETTINGS_BIN to its executable path when it is not in one of the launcher's usual locations.
+
+## Appearance and session behaviour
+
+The default theme uses a near-black background, light gray text and restrained grayscale window borders. The base layout uses 2 px borders, 8 px inner gaps and 4 px outer gaps. These are starting values and can be changed in config/sway/config.
+
+There is no panel or system tray. The desktop uses Sway's own workspaces and window controls, with Wofi, Foot, Mako and other utilities used when installed.
+
+There is no automatic idle lock or automatic suspend policy in this configuration. The sway-idle helper runs Swayidle with a before-sleep action, so the screen is locked when the system is about to sleep. It does not create an idle countdown or decide when the machine suspends. Power-button, lid-close and battery policies remain the responsibility of the system's power manager.
+
+Touchpad defaults apply to devices reported by Sway as type:touchpad. Systems without a touchpad simply have no matching device for those settings.
 
 ## Requirements
 
-The setup script is intended for Debian and Ubuntu systems using APT. It also accepts Linux Mint and Pop!_OS.
+The installer supports Debian, Ubuntu, Linux Mint and Pop!_OS systems that use APT.
 
-The core environment uses:
+Core packages and commands:
 
-- Sway and `swaymsg`
-- Foot
-- Wofi
-- Mako
+- Sway and swaymsg
+- Mako notifications
 - Swayidle and Swaylock
 - Grim and Slurp for screenshots
 - wl-clipboard
-- NetworkManager tools (`nmcli` and `nmtui`)
+- libnotify
 
-The setup script checks for the core commands and offers to install their APT packages if some are missing.
+Optional tools are not required for the base window manager. The helper scripts search for common alternatives at runtime:
 
-Some keybindings use optional applications:
-
-| Application | Used for |
+| Function | Examples detected |
 |---|---|
-| Thunar | File manager (`Super+E`) |
-| Blueman | Bluetooth manager (`Super+Shift+B`) |
-| Pavucontrol | Audio mixer (`Super+Shift+A`) |
-| Wlogout | Logout menu (`Super+Shift+E`) |
-| Playerctl | Media playback keys |
-| Brightnessctl | Laptop brightness keys |
-| A PolicyKit agent | Authentication prompts for privileged desktop actions |
+| Launcher | Wofi, Fuzzel, Bemenu, Rofi |
+| Terminal | Foot, Kitty, Alacritty, WezTerm, Konsole, Xfce Terminal, xterm |
+| File manager | Thunar, PCManFM, PCManFM-Qt, Nemo, Nautilus, Dolphin |
+| Network | NetworkManager tools, ConnMan tools, iwd |
+| Bluetooth | Blueman, GNOME Control Center, bluetoothctl |
+| Audio | PulseAudio/PipeWire control apps and command-line tools |
+| Brightness | brightnessctl, light |
+| Media keys | playerctl |
+| Logout menu | wlogout |
 
-The installer offers these optional tools separately. You can decline them; the related shortcuts will need the corresponding commands to be installed before they work.
+A detected command does not guarantee that its background service or a compatible device is present. For example, brightness controls need a backlight device; a desktop PC without one can still use the rest of the configuration.
 
-## Installation
+## Install
 
-Clone the repository:
+Clone the repository and enter its directory. Replace the example repository URL with the actual URL where this project is hosted.
 
-```sh
-git clone https://github.com/OWNER/sway-dotfiles.git
-cd sway-dotfiles
-```
+    git clone <repository-url>
+    cd sway-dotfiles
 
 Run the read-only check first:
 
-```sh
-./setup.sh --check
-```
+    ./setup.sh --check
 
-Then run the installer:
+Install as your normal desktop user:
 
-```sh
-./setup.sh
-```
+    ./setup.sh
 
-Run the installer as your normal desktop user. It uses `sudo` only when you approve an APT package installation. Do not run the whole script with `sudo`, because that would target root's home directory.
+Do not run the full installer with sudo. It writes configuration and helper scripts into the current user's XDG directories. It invokes sudo only when you approve an APT package installation.
 
 ### Installer options
 
-| Command | Behavior |
+| Command | Behaviour |
 |---|---|
-| `./setup.sh --check` | Checks supported distribution, required files, script syntax and Sway config syntax. Does not install or copy anything. |
-| `./setup.sh` | Installs files conservatively. Existing destinations are kept unless you approve replacing them. |
-| `./setup.sh --force` | Replaces the destination files without asking one by one. Existing files are backed up first. |
-| `./setup.sh --help` | Shows available options. |
+| ./setup.sh --check | Checks the distribution, required files, shell syntax, available commands and Sway config syntax. Does not install packages or replace user configuration. |
+| ./setup.sh | Installs conservatively and asks before replacing existing files or installing recommended packages. |
+| ./setup.sh --force | Skips per-file replacement prompts, but still creates backups. |
+| ./setup.sh --help | Shows usage. |
 
-The installer places configuration under `$XDG_CONFIG_HOME` (or `~/.config`) and helper scripts under `~/.local/bin`. It validates the installed Sway config before reporting success.
+The installer uses XDG_CONFIG_HOME, XDG_DATA_HOME and XDG_STATE_HOME when set; otherwise it uses the normal locations under the user's home directory. Helper scripts are installed in ~/.local/bin. Replaced files are backed up under the Sway dotfiles backup directory in XDG_STATE_HOME.
 
-Backups are stored under:
+The installer does not explicitly enable services, change the display manager, restart Sway, log out or reboot. Package installation, when approved, is handled by APT and may run the package maintainer scripts supplied by the distribution.
 
-```text
-$XDG_STATE_HOME/sway-dotfiles/backups/
-```
-
-When `XDG_STATE_HOME` is not set, the installer uses `~/.local/state/sway-dotfiles/backups/`.
-
-If validation fails after installation, the installer restores the previous Sway config from its backup. When no previous Sway config existed, it removes the newly created invalid config. Other installed files are not automatically rolled back; their backups remain available.
-
-The installer does not enable system services, change the display manager, start or restart your Sway session, or delete existing personal files.
+If an existing file is kept at an installation prompt, it remains unchanged. Your live desktop may therefore differ from the repository defaults. Review the installed configuration before reloading Sway.
 
 ## Keyboard shortcuts
 
@@ -108,87 +115,101 @@ The default modifier is Super (the Windows key).
 
 | Shortcut | Action |
 |---|---|
-| `Super+Enter` | Open Foot |
-| `Super+D` | Open Wofi application launcher |
-| `Super+E` | Open Thunar |
-| `Super+W` | Open NetworkManager TUI in Foot |
-| `Super+Shift+B` | Open Blueman |
-| `Super+Shift+A` | Open Pavucontrol |
-| `Super+Escape` | Lock the session |
-| `Super+Shift+W` | Open wallpaper picker |
-| `Super+Shift+E` | Open Wlogout |
-| `Super+Shift+C` | Reload Sway |
-| `Super+Shift+Q` | Close the focused window |
-| `Super+F` | Toggle fullscreen |
-| `Super+Shift+Space` | Toggle floating |
-| `Super+Space` | Toggle focus between tiling and floating containers |
-| `Super+Tab` | Return to the previous workspace |
-| `Super+H/J/K/L` or arrow keys | Focus a window in that direction |
-| `Super+Shift+H/J/K/L` or Shift+arrow keys | Move the focused window |
-| `Super+B` | Split horizontally |
-| `Super+V` | Split vertically |
-| `Super+A` | Focus the parent container |
-| `Super+Minus` | Show the scratchpad |
-| `Super+Shift+Minus` | Move the focused window to the scratchpad |
-| `Super+R` | Enter resize mode |
-| `Super+1..9`, `Super+0` | Switch to workspaces 1–10 |
-| `Super+Shift+1..9`, `Super+Shift+0` | Move the focused window to workspaces 1–10 |
-| `Print` | Select a region for a screenshot |
-| `Super+Print` | Capture the whole screen |
+| Super+Enter | Open the first available terminal |
+| Super+D | Open the available application launcher |
+| Super+E | Open the available file manager |
+| Super+W | Open network controls |
+| Super+Shift+B | Open Bluetooth controls |
+| Super+Shift+A | Open audio controls |
+| Super+Escape | Lock the session |
+| Super+Shift+W | Open the wallpaper picker |
+| Super+Shift+E | Open the logout menu, when wlogout is installed |
+| Super+Shift+C | Reload Sway |
+| Super+Q | Close the focused window |
+| Super+F | Toggle fullscreen |
+| Super+Shift+Space | Toggle floating mode |
+| Super+Space | Toggle focus between tiling and floating |
+| Super+Tab | Return to the previous workspace |
+| Super+H/J/K/L or arrow keys | Focus a window |
+| Super+Shift+H/J/K/L or Shift+arrow keys | Move a window |
+| Super+B / Super+V | Split horizontally / vertically |
+| Super+A | Focus the parent container |
+| Super+Minus | Show the scratchpad |
+| Super+Shift+Minus | Move the focused window to the scratchpad |
+| Super+R | Enter resize mode |
+| Super+1..9 / Super+0 | Switch to workspaces 1–10 |
+| Super+Shift+1..9 / Super+Shift+0 | Move the focused window to workspaces 1–10 |
+| Print | Select a region for a screenshot |
+| Super+Shift+S | Capture the full output |
 
-The resize mode accepts H/J/K/L or arrow keys. Press Enter or Escape to return to the default mode.
+In resize mode, use H/J/K/L or the arrow keys. Press Enter or Escape to leave the mode.
 
-Media keys control PipeWire volume and playback, and the laptop brightness keys use Brightnessctl. Those shortcuts depend on the relevant tools and hardware being available.
+Floating windows can be moved with Super + left mouse button and resized with Super + right mouse button. A tiled window must first be changed to floating with Super+Shift+Space.
 
-## Wallpapers and locking
+Volume, microphone, media and brightness keys use available command-line backends. A shortcut may report that a function is unavailable when its optional tool, service or hardware is missing.
 
-Put your own images in `~/Pictures`. Press `Super+Shift+W` to open the Wofi wallpaper picker. The script also supports:
+## Wallpapers and screenshots
 
-```sh
-sway-wallpaper list
-sway-wallpaper next
-sway-wallpaper previous
-sway-wallpaper random
-sway-wallpaper restore
-sway-wallpaper set /path/to/image.jpg
-```
+The wallpaper helper looks in the user's XDG Pictures directory, falling back to ~/Pictures. Set SWAY_WALLPAPER_DIR to use a different directory.
 
-You can point the picker at another image directory with `SWAY_WALLPAPER_DIR`. The current selection is stored under `$XDG_STATE_HOME/sway-wallpaper`, or `~/.local/state/sway-wallpaper` when that variable is not set.
+    sway-wallpaper list
+    sway-wallpaper next
+    sway-wallpaper previous
+    sway-wallpaper random
+    sway-wallpaper restore
+    sway-wallpaper set /path/to/image.jpg
 
-The lock screen uses a solid dark background, so it does not depend on a personal image. Swayidle is configured to invoke the lock helper before system sleep. There is no automatic idle timeout and no automatic idle lock.
+The last selected wallpaper is recorded in the user's state directory and restored when Sway starts. If no saved image is available, the base config uses a plain near-black background.
 
-## Personalizing the config
+Screenshots are saved in the Screenshots folder inside the XDG Pictures directory. The helper uses xdg-user-dir when available and otherwise falls back to ~/Pictures.
 
-The main file is `~/.config/sway/config`. Common settings to change:
+The screenshot keybindings call the helper through the current user's `$HOME/.local/bin` path at runtime, so they do not depend on a particular username or home-directory path. The helper itself uses XDG Pictures when available and otherwise falls back to `~/Pictures`.
 
-- `$term`, `$menu` and `$files` select your terminal, launcher and file manager.
-- `font` controls the Sway title font.
-- `gaps inner` and `gaps outer` control window spacing.
-- The `client.*` lines set focused, unfocused and urgent window colors.
-- The touchpad block sets tap-to-click and disable-while-typing defaults.
+## Machine-specific configuration
 
-Check a modified config before reloading:
+The shared config intentionally avoids fixed output names, resolutions, refresh rates and vendor-specific input identifiers. Sway uses the connected outputs' available modes unless a local override is supplied.
 
-```sh
-sway -C -c ~/.config/sway/config
-```
+Put hardware-specific settings in:
 
-Then reload with `Super+Shift+C`.
+    ${XDG_CONFIG_HOME:-$HOME/.config}/sway/conf.d/
+
+The main config loads files ending in .conf from that directory. For example, copy an example profile and edit it to match the actual hardware:
+
+    mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}/sway/conf.d"
+    cp profiles/laptop.conf.example "${XDG_CONFIG_HOME:-$HOME/.config}/sway/conf.d/laptop.conf"
+
+The examples are inactive until copied and edited. The desktop example contains sample output names and modes; replace them with values reported by:
+
+    swaymsg -t get_outputs
+
+For a read-only overview of the current system and the tools available to the helper scripts, run:
+
+    sway-detect
+
+It reports information but does not change settings.
+
+## Validate and customize
+
+Validate the installed config before reloading:
+
+    sway -C -c "${XDG_CONFIG_HOME:-$HOME/.config}/sway/config"
+
+Then reload Sway with Super+Shift+C.
+
+Change the font, gaps, borders and client colors in the main config. Keep display names, scaling, per-device input rules and other hardware-specific settings in conf.d so they do not become assumptions in the shared base.
 
 ## Known limitations
 
-- This is a starting configuration. Hardware-specific settings, display layouts and application choices vary by machine.
-- The config assumes the listed command names are available. Optional application shortcuts will not work until their applications are installed.
-- The PolicyKit helper starts the first supported agent it finds. A desktop without an available agent will not show graphical authentication prompts.
-- The setup script installs files one at a time. If you decline replacing an existing file, that file stays as it is, so the resulting setup can be a mix of repository defaults and your existing settings.
-- The project does not provide a bar, tray, display manager, login session, Bluetooth daemon configuration or NetworkManager service configuration.
+- This is a portable starting point, not automatic hardware configuration. Docks, unusual GPUs, multi-monitor layouts and specialised input devices may need local overrides.
+- The installer is APT-specific and supports the distribution IDs listed above.
+- Optional shortcuts depend on the relevant application, service and hardware being available.
+- NetworkManager, Bluetooth, audio and power-management services are not enabled or reconfigured by the installer.
+- The optional Wayland Control Center binary is not built or installed by setup.sh.
 
-## How this project was made
+## How it was made
 
-This repository is **vibe-coded**. AI assistance was used to draft the Sway configuration, helper scripts and installer, followed by manual review and testing on a Debian-based Sway setup. The current version has been checked for shell syntax and Sway configuration syntax, and the installer has been exercised in a temporary home directory.
-
-That testing does not cover every Debian or Ubuntu release, hardware combination or desktop setup. Read the scripts and config before running them, especially when using `--force`. Issues and corrections are welcome.
+This project is **vibe-coded**: AI assistance was used to draft and refine parts of the Sway configuration, helper scripts and installer. The result is a practical personal project, not a claim of exhaustive testing across every distribution or device. Read the scripts and review the changes before installing, especially when using --force.
 
 ## License
 
-No license has been added yet. Ask the repository owner before redistributing or adapting the files for another project.
+No license file has been added yet. Until a license is chosen, ask the project owner before redistributing or adapting the project.
