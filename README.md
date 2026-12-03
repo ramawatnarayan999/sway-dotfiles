@@ -214,6 +214,3 @@ Change the font, gaps, borders and client colors in the main config. Keep displa
 
 This project is **vibe-coded**: AI assistance was used to draft and refine parts of the Sway configuration, helper scripts and installer. The result is a practical personal project, not a claim of exhaustive testing across every distribution or device. Read the scripts and review the changes before installing, especially when using --force.
 
-## License
-
-No license file has been added yet. Until a license is chosen, ask the project owner before redistributing or adapting the project.
