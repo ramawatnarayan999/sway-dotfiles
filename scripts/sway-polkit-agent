@@ -1,0 +1,16 @@
+#!/bin/sh
+# Start the first available graphical PolicyKit authentication agent.
+if command -v lxqt-policykit-agent >/dev/null 2>&1; then
+    exec lxqt-policykit-agent
+elif command -v polkit-gnome-authentication-agent-1 >/dev/null 2>&1; then
+    exec polkit-gnome-authentication-agent-1
+elif command -v mate-polkit >/dev/null 2>&1; then
+    exec mate-polkit
+elif command -v /usr/lib/polkit-kde-authentication-agent-1 >/dev/null 2>&1; then
+    exec /usr/lib/polkit-kde-authentication-agent-1
+elif command -v /usr/libexec/polkit-kde-authentication-agent-1 >/dev/null 2>&1; then
+    exec /usr/libexec/polkit-kde-authentication-agent-1
+else
+    echo "No PolicyKit agent found; install one desktop authentication agent." >&2
+    exit 0
+fi

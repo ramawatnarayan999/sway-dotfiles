@@ -1,0 +1,26 @@
+#!/bin/sh
+# Portable color-only lockscreen; no user-specific image path.
+exec swaylock -f \
+  --color 111113 \
+  --font "DejaVu Sans" \
+  --font-size 18 \
+  --indicator-radius 96 \
+  --indicator-thickness 7 \
+  --indicator-idle-visible \
+  --show-failed-attempts \
+  --inside-color 1c1c21cc \
+  --inside-clear-color 24242bcc \
+  --inside-ver-color 1c3038dd \
+  --inside-wrong-color 32191dcc \
+  --ring-color 9299a8 \
+  --ring-clear-color b0b8c8 \
+  --ring-ver-color 9bb8c0 \
+  --ring-wrong-color cc7777 \
+  --line-color 00000000 \
+  --text-color f4f4f6 \
+  --text-clear-color f4f4f6 \
+  --text-ver-color f4f4f6 \
+  --text-wrong-color f4f4f6 \
+  --key-hl-color f4f4f6 \
+  --bs-hl-color b0b8c8 \
+  --separator-color 00000000

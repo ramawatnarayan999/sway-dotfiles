@@ -1,0 +1,9 @@
+show=drun
+width=38%
+height=48%
+location=center
+prompt=Launch
+insensitive=true
+allow_images=false
+matching=fuzzy
+no_actions=true

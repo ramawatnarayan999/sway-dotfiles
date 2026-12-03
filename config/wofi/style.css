@@ -1,0 +1,20 @@
+window {
+    background-color: rgba(7, 7, 7, 0.94);
+    color: #eeeeee;
+    border: 1px solid #303030;
+    border-radius: 8px;
+    font-family: "Noto Sans", sans-serif;
+    font-size: 13px;
+}
+#outer-box { padding: 12px; }
+#input {
+    background-color: #111111;
+    color: #eeeeee;
+    border: 1px solid #303036;
+    border-radius: 6px;
+    padding: 10px;
+    margin-bottom: 10px;
+}
+#entry { padding: 8px 10px; }
+#entry:selected { background-color: #29292f; color: #ffffff; }
+#text { color: inherit; }

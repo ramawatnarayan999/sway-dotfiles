@@ -1,0 +1,143 @@
+# Minimal, portable Sway environment
+# User-specific paths are resolved by the shell at runtime.
+# Copy this file to ~/.config/sway/config with ./setup.sh
+
+set $mod Mod4
+set $term foot
+set $menu wofi --show drun
+set $files thunar
+
+font pango:Noto Sans 10
+
+# Compact layout
+default_border pixel 2
+default_floating_border pixel 2
+titlebar_padding 8 4
+gaps inner 8
+gaps outer 4
+smart_gaps on
+smart_borders on
+focus_follows_mouse no
+mouse_warping container
+
+# Quiet OLED grayscale palette
+client.focused          #dedee2 #111113 #f4f4f6 #34343b #dedee2
+client.unfocused        #303036 #111113 #9898a6 #24242b #303036
+client.focused_inactive #29292f #111113 #b0b0b8 #24242b #29292f
+client.urgent           #a34b4b #241010 #f4f4f6 #a34b4b #a34b4b
+
+# Touchpad defaults; unsupported options are ignored only if device type absent.
+input type:touchpad {
+    tap enabled
+    tap_button_map lrm
+    dwt enabled
+}
+
+# Neutral fallback; wallpaper helper applies the user's selected image if one exists.
+output * bg #111113 solid_color
+exec_always --no-startup-id "$HOME/.local/bin/sway-wallpaper" restore
+
+# Lightweight notification, idle-before-sleep and polkit helpers.
+exec --no-startup-id mako
+exec_always --no-startup-id "$HOME/.local/bin/sway-idle"
+exec --no-startup-id "$HOME/.local/bin/sway-polkit-agent"
+
+# Core actions
+bindsym $mod+Return exec $term
+bindsym $mod+d exec $menu
+bindsym $mod+e exec $files
+bindsym $mod+Escape exec "$HOME/.local/bin/sway-lock"
+bindsym $mod+Shift+e exec wlogout
+bindsym $mod+Shift+c reload
+bindsym $mod+Shift+w exec "$HOME/.local/bin/sway-wallpaper" menu
+bindsym $mod+Shift+q kill
+bindsym $mod+f fullscreen toggle
+bindsym $mod+Shift+space floating toggle
+bindsym $mod+space focus mode_toggle
+bindsym $mod+Tab workspace back_and_forth
+
+# Network, Bluetooth and audio tools (when installed)
+bindsym $mod+w exec $term -e nmtui
+bindsym $mod+Shift+b exec blueman-manager
+bindsym $mod+Shift+a exec pavucontrol
+
+# Focus and move windows: Vim keys or arrows
+bindsym $mod+h focus left
+bindsym $mod+j focus down
+bindsym $mod+k focus up
+bindsym $mod+l focus right
+bindsym $mod+Left focus left
+bindsym $mod+Down focus down
+bindsym $mod+Up focus up
+bindsym $mod+Right focus right
+bindsym $mod+Shift+h move left
+bindsym $mod+Shift+j move down
+bindsym $mod+Shift+k move up
+bindsym $mod+Shift+l move right
+bindsym $mod+Shift+Left move left
+bindsym $mod+Shift+Down move down
+bindsym $mod+Shift+Up move up
+bindsym $mod+Shift+Right move right
+
+# Workspaces 1–10
+bindsym $mod+1 workspace number 1
+bindsym $mod+2 workspace number 2
+bindsym $mod+3 workspace number 3
+bindsym $mod+4 workspace number 4
+bindsym $mod+5 workspace number 5
+bindsym $mod+6 workspace number 6
+bindsym $mod+7 workspace number 7
+bindsym $mod+8 workspace number 8
+bindsym $mod+9 workspace number 9
+bindsym $mod+0 workspace number 10
+bindsym $mod+Shift+1 move container to workspace number 1
+bindsym $mod+Shift+2 move container to workspace number 2
+bindsym $mod+Shift+3 move container to workspace number 3
+bindsym $mod+Shift+4 move container to workspace number 4
+bindsym $mod+Shift+5 move container to workspace number 5
+bindsym $mod+Shift+6 move container to workspace number 6
+bindsym $mod+Shift+7 move container to workspace number 7
+bindsym $mod+Shift+8 move container to workspace number 8
+bindsym $mod+Shift+9 move container to workspace number 9
+bindsym $mod+Shift+0 move container to workspace number 10
+
+# Layout and scratchpad
+bindsym $mod+b splith
+bindsym $mod+v splitv
+bindsym $mod+a focus parent
+bindsym $mod+minus scratchpad show
+bindsym $mod+Shift+minus move scratchpad
+
+# Resize mode
+mode "resize" {
+    bindsym h resize shrink width 10 px
+    bindsym j resize grow height 10 px
+    bindsym k resize shrink height 10 px
+    bindsym l resize grow width 10 px
+    bindsym Left resize shrink width 10 px
+    bindsym Down resize grow height 10 px
+    bindsym Up resize shrink height 10 px
+    bindsym Right resize grow width 10 px
+    bindsym Return mode "default"
+    bindsym Escape mode "default"
+}
+bindsym $mod+r mode "resize"
+
+# Screenshots (cancel region selection safely)
+bindsym Print exec sh -c 'geometry=$(slurp) || exit 0; [ -n "$geometry" ] || exit 0; mkdir -p "$HOME/Pictures/Screenshots"; grim -g "$geometry" "$HOME/Pictures/Screenshots/$(date +%F_%H-%M-%S).png"'
+bindsym $mod+Print exec sh -c 'mkdir -p "$HOME/Pictures/Screenshots"; grim "$HOME/Pictures/Screenshots/$(date +%F_%H-%M-%S).png"'
+
+# PipeWire volume, media and laptop brightness keys
+bindsym XF86AudioRaiseVolume exec wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+
+bindsym XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+bindsym XF86AudioMute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+bindsym XF86AudioMicMute exec wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+bindsym XF86AudioPlay exec playerctl play-pause
+bindsym XF86AudioPause exec playerctl play-pause
+bindsym XF86AudioNext exec playerctl next
+bindsym XF86AudioPrev exec playerctl previous
+bindsym XF86MonBrightnessUp exec brightnessctl set 5%+
+bindsym XF86MonBrightnessDown exec brightnessctl set 5%-
+
+# Standard Debian/Ubuntu Sway system snippets, if present.
+include /etc/sway/config.d/*

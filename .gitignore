@@ -1,0 +1,6 @@
+# User state, logs, generated screenshots and local overrides
+*.log
+*.bak
+.DS_Store
+Thumbs.db
+local/

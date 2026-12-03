@@ -1,0 +1,4 @@
+#!/bin/sh
+# No automatic idle lock or suspend. Lock only when the system is going to sleep.
+pkill -x swayidle 2>/dev/null || true
+exec swayidle -w before-sleep "$HOME/.local/bin/sway-lock"

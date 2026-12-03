@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+# Minimal wallpaper picker. Images are read from ~/Pictures by default.
+set -Eeuo pipefail
+
+WALLPAPER_DIR="${SWAY_WALLPAPER_DIR:-$HOME/Pictures}"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/sway-wallpaper"
+STATE_FILE="$STATE_DIR/current"
+
+get_images() {
+    [[ -d "$WALLPAPER_DIR" ]] || return 0
+    find "$WALLPAPER_DIR" -type f \(
+        -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o
+        -iname '*.webp' -o -iname '*.bmp' -o -iname '*.gif' -o
+        -iname '*.tif' -o -iname '*.tiff' -o -iname '*.avif'
+    \) -print0 | sort -z
+}
+
+apply_wallpaper() {
+    local file="$1" escaped
+    [[ -f "$file" ]] || { printf 'Wallpaper not found: %s\n' "$file" >&2; return 1; }
+    command -v swaymsg >/dev/null 2>&1 || { echo "swaymsg is missing." >&2; return 1; }
+    [[ -n "${SWAYSOCK:-}" ]] || { echo "No active Sway IPC socket." >&2; return 1; }
+    escaped="${file//\\/\\\\}"
+    escaped="${escaped//\"/\\\"}"
+    swaymsg -q "output * bg \"$escaped\" fill"
+    local previous=""
+    [[ -r "$STATE_FILE" ]] && IFS= read -r previous < "$STATE_FILE" || true
+    if [[ "$previous" != "$file" ]]; then
+        mkdir -p "$STATE_DIR"
+        chmod 700 "$STATE_DIR"
+        printf '%s\n' "$file" > "$STATE_FILE.tmp"
+        mv -f "$STATE_FILE.tmp" "$STATE_FILE"
+    fi
+    printf 'Wallpaper set: %s\n' "$file"
+}
+
+rotate_wallpaper() {
+    local direction="$1" current="" index=-1 next count i
+    local -a images=()
+    mapfile -d '' -t images < <(get_images)
+    (("${#images[@]}" > 0)) || { echo "No images in $WALLPAPER_DIR" >&2; return 1; }
+    [[ -r "$STATE_FILE" ]] && IFS= read -r current < "$STATE_FILE" || true
+    for i in "${!images[@]}"; do
+        if [[ "${images[i]}" == "$current" ]]; then index="$i"; break; fi
+    done
+    count="${#images[@]}"
+    if (( index < 0 )); then
+        if (( direction < 0 )); then next=$((count - 1)); else next=0; fi
+    else
+        next=$(((index + direction + count) % count))
+    fi
+    apply_wallpaper "${images[next]}"
+}
+
+random_wallpaper() {
+    local -a images=()
+    mapfile -d '' -t images < <(get_images)
+    (("${#images[@]}" > 0)) || { echo "No images in $WALLPAPER_DIR" >&2; return 1; }
+    apply_wallpaper "${images[RANDOM % ${#images[@]}]}"
+}
+
+choose_wallpaper() {
+    command -v wofi >/dev/null 2>&1 || { echo "wofi is missing." >&2; return 1; }
+    local selected file
+    selected="$({
+        printf '%s\n' "Random wallpaper" "Next wallpaper" "Previous wallpaper"
+        while IFS= read -r -d '' file; do printf '%s\n' "$file"; done < <(get_images)
+    } | wofi --dmenu --prompt "Wallpaper" --insensitive --width 65% --height 60%)" || return 0
+    case "$selected" in
+        "Random wallpaper") random_wallpaper ;;
+        "Next wallpaper") rotate_wallpaper 1 ;;
+        "Previous wallpaper") rotate_wallpaper -1 ;;
+        "") return 0 ;;
+        *) apply_wallpaper "$selected" ;;
+    esac
+}
+
+restore_wallpaper() {
+    local saved=""
+    [[ -r "$STATE_FILE" ]] || return 0
+    IFS= read -r saved < "$STATE_FILE" || true
+    [[ -n "$saved" && -f "$saved" ]] || return 0
+    apply_wallpaper "$saved"
+}
+
+case "${1:-menu}" in
+    menu|choose) choose_wallpaper ;;
+    random) random_wallpaper ;;
+    next) rotate_wallpaper 1 ;;
+    previous|prev) rotate_wallpaper -1 ;;
+    restore) restore_wallpaper ;;
+    set) [[ -n "${2:-}" ]] || { echo "Usage: sway-wallpaper set /path/to/image" >&2; exit 2; }; apply_wallpaper "$2" ;;
+    list) while IFS= read -r -d '' file; do printf '%s\n' "$file"; done < <(get_images) ;;
+    help|-h|--help) echo "Usage: sway-wallpaper [menu|random|next|previous|restore|set PATH|list]" ;;
+    *) echo "Unknown command: $1" >&2; exit 2 ;;
+esac
