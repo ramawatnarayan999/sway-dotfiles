@@ -1,5 +1,7 @@
 # Minimal Sway Desktop
 
+![Minimal Sway desktop screenshot](https://raw.githubusercontent.com/ramawatnarayan999/sway-dotfiles/main/assets/sway-preview.png)
+
 A lightweight, keyboard-driven Sway setup with a near-black grayscale theme, compact window spacing and a deliberately small desktop surface.
 
 The goal is a clean working environment, not a full desktop environment: Sway manages windows and workspaces; small helper scripts connect it to whichever desktop tools are available. There is no panel, system tray or bundled application suite.
